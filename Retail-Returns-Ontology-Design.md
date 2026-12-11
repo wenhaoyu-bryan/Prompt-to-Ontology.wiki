@@ -17,7 +17,7 @@ The order time selects the latest policy effective at purchase. The delivery tim
 
 A new policy with a future effective date applies to orders placed from that date. Running a proposed policy against past orders is a separate simulation with a different purpose.
 
-[Sample data and policy rules](https://github.com/wenhaoyu-bryan/Prompt-to-Ontology/blob/v0.10.0/sample-data/retail-returns/README.md)
+[Sample data and policy rules](https://github.com/wenhaoyu-bryan/Prompt-to-Ontology/blob/v0.11.0/sample-data/retail-returns/README.md)
 
 ## Follow the decision back to its source records
 
@@ -32,22 +32,32 @@ For B, each reference answers a specific question. A reader can find the exact r
 
 The evidence panel shows the source facts and the policy alongside the deadline and decision computed from them. `LINE-C` has a shipping record but no delivery record. Under this sample policy, the deadline cannot be calculated, so the service returns `unknown / missing_delivery` and identifies the missing evidence. An unrecognized order-line ID produces a request error. These outcomes tell the caller whether to supply a missing fact or correct the identifier.
 
-[Decision logic and evidence fields](https://github.com/wenhaoyu-bryan/Prompt-to-Ontology/blob/v0.10.0/backend/retail_returns/service.py)
+[Decision logic and evidence fields](https://github.com/wenhaoyu-bryan/Prompt-to-Ontology/blob/v0.11.0/backend/retail_returns/service.py)
 
 ## Give the agent one business operation through MCP
 
-`check_return_eligibility(order_line_id, requested_at)` is a local, read-only tool. The agent supplies an order-line ID and a UTC timestamp. The tool returns the decision, reason, policy version, deadline, source references, any missing evidence, and a link to inspect the decision in the app.
+`check_return_eligibility` is a local, read-only tool. The agent supplies an order-line ID and a UTC timestamp. The tool returns the decision, reason, policy version, deadline, source references, any missing evidence, and a link to inspect the decision in the app.
 
 The app's individual checks and the MCP tool use the same eligibility API. The backend calculates eligibility without a model API key. The coding agent can choose the tool, explain its result, and use that result to draft regression tests. The contract is small enough to verify directly: check the decision, policy, and evidence IDs for A, B, and C. The expected answers are kept in the sample verifier.
 
 > At `2026-12-06T12:00:00Z`, use `check_return_eligibility` to compare `LINE-A` and `LINE-B`. Include the policy, deadline, and evidence link for each. Then check which record is missing for `LINE-C`.
 
-[Local MCP setup and verification](https://github.com/wenhaoyu-bryan/Prompt-to-Ontology/blob/v0.10.0/docs/retail-returns-mcp.md)
+[Local MCP setup and verification](https://github.com/wenhaoyu-bryan/Prompt-to-Ontology/blob/v0.11.0/docs/retail-returns-mcp.md)
+
+## Recalculate a decision from its historical inputs
+
+Since [v0.11.0](https://github.com/wenhaoyu-bryan/Prompt-to-Ontology/releases/tag/v0.11.0), SQLite stores immutable input snapshots and a pointer to the current snapshot. New evidence links carry the order line, request time, `snapshot_id`, and `evaluation_version`. The web app loads the saved snapshot and reruns the supported evaluator using those inputs. The decision shows the policy ID, source mapping version, and referenced records. MCP can make the same historical lookup by passing both version fields.
+
+Links created before snapshot support query the current data. If a pinned snapshot or evaluator version is unavailable, the app explains why and offers a separate lookup against current data. Recalculation depends on retaining the snapshot and supporting its evaluator version. [Historical queries and MCP setup](https://github.com/wenhaoyu-bryan/Prompt-to-Ontology/blob/v0.11.0/docs/retail-returns-mcp.md#recalculate-from-historical-inputs)
+
+## Preview a draft policy on the same snapshot
+
+The preview runs the linked acceptance cases twice against the selected input snapshot. One pass uses the policy stored in that snapshot. The other uses an in-memory copy with the draft return window. Changing `RET-02` from 14 to 21 days makes `LINE-B` eligible at the same request time. Its deadline moves from November 30 to December 7 at 12:00 UTC. `LINE-C` still returns `unknown` because its delivery record is missing.
+
+The draft exists only for that calculation. The active snapshot pointer changes through the separate dataset import, which creates or activates a stored snapshot. As a result, a preview can show a different outcome while an ordinary lookup still uses the active policy. [Preview implementation](https://github.com/wenhaoyu-bryan/Prompt-to-Ontology/blob/v0.11.0/backend/retail_returns/policy_review.py)
 
 ## Start with the decision and work backward
 
 Write down the business question and a counterexample before deciding what to model. A useful test tells you which objects and relationships you need, which facts support the rule, and which missing records should stop the calculation. Before publishing a rule change, preview its impact on the same input facts so each difference has a clear cause.
-
-**The current evidence link identifies an order line and request time, then reads the current snapshot.** If the source data is reimported, opening an old link may recompute the result. The next design to test is to pin the input snapshot and rule version to a decision, then preview which results would change under a draft 21-day window. That would let a reader inspect the proposed change and still reproduce the earlier answer.
 
 [Back to Wiki Home](https://github.com/wenhaoyu-bryan/Prompt-to-Ontology/wiki)
