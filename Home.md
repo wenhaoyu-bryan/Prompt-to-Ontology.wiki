@@ -1,6 +1,6 @@
 Prompt-to-Ontology is an open-source workbench for turning business data and rules into decisions people and agents can verify.
 
-## Start with the retail returns demo
+## Start with Retail Returns
 
 **Same lamp, same delivery date, different return decisions.** Compare two orders, then open **View decision evidence** to see why one is eligible and the other is past its deadline.
 
@@ -8,7 +8,19 @@ Prompt-to-Ontology is an open-source workbench for turning business data and rul
 - A missing delivery event can leave eligibility unknown. The result identifies the missing evidence.
 - The web app and the local, read-only MCP tool use the same eligibility API. The result links back to the evidence in the web app.
 
-[Run the demo](https://github.com/wenhaoyu-bryan/Prompt-to-Ontology#quick-start) · [Inspect the sample data](https://github.com/wenhaoyu-bryan/Prompt-to-Ontology/tree/main/sample-data/retail-returns) · [Connect a coding agent](https://github.com/wenhaoyu-bryan/Prompt-to-Ontology/blob/main/docs/retail-returns-mcp.md)
+[Run locally](https://github.com/wenhaoyu-bryan/Prompt-to-Ontology/tree/v0.4.0#quick-start) · [Inspect the sample data](https://github.com/wenhaoyu-bryan/Prompt-to-Ontology/tree/main/sample-data/retail-returns) · [Connect a coding agent](#connect-a-coding-agent)
+
+## Connect a coding agent
+
+Start the local MCP profile with `docker compose --profile mcp up --build -d`, then add the server at `http://127.0.0.1:8767/mcp`.
+
+| Client | Verification in the Retail Returns workflow |
+| --- | --- |
+| Codex CLI | End-to-end tool calls and regression test drafts verified |
+| Codex desktop app | Local Streamable HTTP setup documented |
+| Claude Code | Connection and tool discovery verified |
+
+[Client setup and an example prompt](https://github.com/wenhaoyu-bryan/Prompt-to-Ontology/blob/v0.4.0/docs/retail-returns-mcp.md) · [Current release](https://github.com/wenhaoyu-bryan/Prompt-to-Ontology/releases/latest)
 
 ## Explore the design
 
@@ -16,19 +28,21 @@ Prompt-to-Ontology is an open-source workbench for turning business data and rul
 - [Schema design and source mapping](https://github.com/wenhaoyu-bryan/Prompt-to-Ontology/blob/main/docs/assisted-build.md) documents what gets inferred, reviewed, and bound to data. The design catalog and the runtime schema have separate lifecycles.
 - [Import review and graph application](https://github.com/wenhaoyu-bryan/Prompt-to-Ontology/blob/main/docs/review-queue-runtime.md) walks through reviewing proposed changes before applying them to the Pet Food graph.
 - [Answer evidence and evaluation](https://github.com/wenhaoyu-bryan/Prompt-to-Ontology/blob/main/docs/question-set-evaluation.md) explains what the reference tests and Agent runs measure.
-- [Releases](https://github.com/wenhaoyu-bryan/Prompt-to-Ontology/releases) lists tagged versions. The guides above follow the main branch.
+- [Release history](https://github.com/wenhaoyu-bryan/Prompt-to-Ontology/blob/main/docs/release-history.md) traces the early prototypes. The current release series starts at [v0.4.0](https://github.com/wenhaoyu-bryan/Prompt-to-Ontology/releases/tag/v0.4.0). Active releases use `vX.Y.Z`. Archived source snapshots use `archive/vX.Y.Z`. The [original Pet Food v0.4.0](https://github.com/wenhaoyu-bryan/Prompt-to-Ontology/tree/archive/v0.4.0) retains its own source snapshot.
 
 ## 中文导览
 
-从退货演示开始。同款台灯同天签收，两笔订单适用的政策版本不同。点开证据可以核对下单时间、签收记录和截止时间。也可以用 Coding Agent 查询同一笔订单。
+从退货演示开始。同款台灯同天签收，两笔订单适用的政策版本不同。点开证据可以核对下单时间、签收记录和截止时间。也可以用 Coding Agent 通过本机只读 MCP 查询同一笔订单。Codex CLI 已验证完整调用，Codex 桌面端有本地配置步骤，Claude Code 已验证连接和工具发现。
 
-[中文项目说明](https://github.com/wenhaoyu-bryan/Prompt-to-Ontology/blob/main/README.zh-CN.md) · [退货数据集与复验](https://github.com/wenhaoyu-bryan/Prompt-to-Ontology/blob/main/sample-data/retail-returns/README.zh-CN.md) · [MCP 接入文档](https://github.com/wenhaoyu-bryan/Prompt-to-Ontology/blob/main/docs/retail-returns-mcp.md)
+[中文项目说明](https://github.com/wenhaoyu-bryan/Prompt-to-Ontology/blob/main/README.zh-CN.md) · [退货数据集与复验](https://github.com/wenhaoyu-bryan/Prompt-to-Ontology/blob/main/sample-data/retail-returns/README.zh-CN.md) · [MCP 接入文档](https://github.com/wenhaoyu-bryan/Prompt-to-Ontology/blob/v0.4.0/docs/retail-returns-mcp.md) · [当前发布](https://github.com/wenhaoyu-bryan/Prompt-to-Ontology/releases/latest)
 
 <details>
 <summary>Project evolution / 项目演进</summary>
 
 - **Supply-chain prototype · May 2026.** The first Vibe Coding experiment explored how to turn supply-chain tables into objects and relationships. 最早的 Vibe Coding 原型，用供应链表格探索如何把业务数据连成图谱。 [Early demo video / 早期演示视频](https://github.com/wenhaoyu-bryan/Prompt-to-Ontology/blob/49e99f20eb9632e1ac6295d21326033670de1517/demo.mp4) · [Source snapshot / 固定快照](https://github.com/wenhaoyu-bryan/Prompt-to-Ontology/tree/49e99f20eb9632e1ac6295d21326033670de1517)
-- **Pet Food.** The focus shifted to checking source mappings and reviewing proposed changes before applying them to the graph. Pet Food 阶段开始关注来源映射和人工审核，让构建过程有据可查。 [Pet Food walkthrough / 流程演示](https://github.com/wenhaoyu-bryan/Prompt-to-Ontology/releases/tag/v0.6.0)
+- **Early Pet Food workbench / 早期 Pet Food 工作台.** The November 2, 2026 recording follows an assisted import into a seeded graph, human review, and a DeepSeek query over the imported data. 这段录屏来自旧版 `v0.6.0`，记录已有图谱上的增量导入、人工审核和 DeepSeek 问答。 [Download recording / 下载录屏](https://github.com/wenhaoyu-bryan/Prompt-to-Ontology/releases/download/v0.6.0/prompt-to-ontology-v0.6.0-demo.mp4) · [Recording notes / 录制说明](https://github.com/wenhaoyu-bryan/Prompt-to-Ontology/blob/main/media/README.md)
 - **Retail Returns and MCP.** Two orders for the same lamp can have different results under different policy versions. The web app and coding agents use the same read-only eligibility service and can trace the decision to the same source records. 退货案例把重点放到一项具体判定上：用适用的政策版本解释两单的差异，再让网页和 Coding Agent 核对同一组证据。 [Design notes / 设计笔记](https://github.com/wenhaoyu-bryan/Prompt-to-Ontology/wiki/Retail-Returns-Ontology-Design)
+
+当前发布系列从 `v0.4.0` 开始，使用 `vX.Y.Z` 格式。原 Pet Food 同名版本可从 `archive/v0.4.0` 归档标签查阅。 [Full release history / 完整发布历史](https://github.com/wenhaoyu-bryan/Prompt-to-Ontology/blob/main/docs/release-history.md)
 
 </details>
